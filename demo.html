@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Temple Rift Showcase</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: rgba(11, 20, 35, 0.86);
+      --panel-2: rgba(18, 31, 52, 0.92);
+      --text: #edf4ff;
+      --muted: #aac0dc;
+      --accent: #6dd3ff;
+      --accent-2: #9b7bff;
+      --good: #7ee787;
+      --warn: #ffd166;
+      --border: rgba(255, 255, 255, 0.08);
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+      --radius: 18px;
+      --mono: "Cascadia Code", "Fira Code", Consolas, monospace;
+      --sans: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(109, 211, 255, 0.14), transparent 30%),
+        radial-gradient(circle at 100% 10%, rgba(155, 123, 255, 0.16), transparent 28%),
+        linear-gradient(180deg, #081120, #050b14 55%, #04070d);
+      color: var(--text);
+      font-family: var(--sans);
+    }
+
+    body { padding: 28px; }
+
+    .shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: grid;
+      gap: 24px;
+    }
+
+    .hero, .panel, .footer {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      padding: 32px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .kicker {
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      line-height: 1.05;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 4.4rem);
+      max-width: 14ch;
+    }
+
+    h2 { font-size: clamp(1.4rem, 2.4vw, 2rem); }
+    h3 { font-size: 1.05rem; }
+
+    p { margin: 0; color: var(--muted); line-height: 1.6; }
+
+    .lede {
+      max-width: 78ch;
+      font-size: 1.02rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.07);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .grid-4, .grid-2 {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .panel {
+      padding: 22px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .insight-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 16px rgba(109, 211, 255, 0.7);
+      flex: 0 0 auto;
+    }
+
+    .demo-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(320px, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .canvas-wrap {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: #02060d;
+      position: relative;
+      min-height: 320px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #02060d;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 14px auto auto 14px;
+      background: rgba(4, 7, 12, 0.65);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #dceafd;
+      line-height: 1.45;
+      backdrop-filter: blur(10px);
+      pointer-events: none;
+      max-width: min(92%, 320px);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .stat .label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+    }
+
+    .stat .value {
+      font-family: var(--mono);
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .controls {
+      display: grid;
+      gap: 14px;
+    }
+
+    .control {
+      display: grid;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.9rem;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .value-inline {
+      color: var(--accent);
+      font-family: var(--mono);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(180deg, rgba(109, 211, 255, 0.18), rgba(109, 211, 255, 0.08));
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button.secondary {
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(109, 211, 255, 0.35);
+    }
+
+    .formula {
+      font-family: var(--mono);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      padding: 14px;
+      border-radius: 14px;
+      color: #d6e8ff;
+      overflow-x: auto;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    li + li { margin-top: 6px; }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 12px 14px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .compare-table th {
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .compare-table td {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .good { color: var(--good); }
+    .warn { color: var(--warn); }
+
+    .footer {
+      padding: 22px;
+      display: grid;
+      gap: 12px;
+    }
+
+    a { color: var(--accent); }
+
+    @media (max-width: 1100px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .demo-layout, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 16px; }
+      .hero, .panel, .footer { padding: 18px; }
+      .grid-4 { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr; }
+    }
+  </style>
+  <style>
+    body { padding: 0 !important; }
+    body > * { display: none !important; }
+    #temple-shell, #temple-shell * { box-sizing: border-box; }
+    #temple-shell {
+      display: grid !important;
+      min-height: 100vh;
+      grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+      background:
+        radial-gradient(circle at 0% 0%, rgba(255, 179, 71, 0.18), transparent 28%),
+        radial-gradient(circle at 100% 0%, rgba(91, 224, 255, 0.18), transparent 26%),
+        linear-gradient(180deg, #140d08, #090b11 42%, #04060a);
+      color: #f4f3ef;
+      font-family: Inter, Segoe UI, system-ui, sans-serif;
+    }
+    .temple-panel {
+      padding: 28px;
+      border-right: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(180deg, rgba(17, 11, 8, 0.96), rgba(10, 12, 18, 0.9));
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+    .temple-kicker {
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #ffbf73;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .temple-panel h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      line-height: 0.96;
+    }
+    .temple-panel p {
+      margin: 0;
+      color: rgba(239, 240, 244, 0.8);
+      line-height: 1.6;
+    }
+    .temple-card {
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 16px 18px;
+      background: rgba(255,255,255,0.04);
+      box-shadow: 0 16px 44px rgba(0,0,0,0.28);
+    }
+    .temple-card strong { display: block; margin-bottom: 6px; }
+    .temple-actions, .temple-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .temple-actions button, .temple-actions a, .temple-pills button {
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,191,115,0.2), rgba(91,224,255,0.12));
+      color: #f7fafc;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .temple-actions button.secondary, .temple-pills button.secondary {
+      background: rgba(255,255,255,0.04);
+    }
+    .temple-stage {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+    .temple-frame {
+      position: relative;
+      min-height: calc(100vh - 36px);
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.42);
+      background: #05070d;
+    }
+    .temple-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      min-height: calc(100vh - 36px);
+    }
+    .temple-status {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(6, 8, 14, 0.6);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(246, 247, 251, 0.94);
+      backdrop-filter: blur(14px);
+      pointer-events: none;
+      font-size: 0.92rem;
+    }
+    .temple-matrix {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .temple-matrix div {
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.04);
+      padding: 12px 14px;
+    }
+    .temple-matrix span {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.58);
+      margin-bottom: 4px;
+    }
+    @media (max-width: 980px) {
+      #temple-shell { grid-template-columns: 1fr; }
+      .temple-panel { border-right: 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+      .temple-frame, .temple-frame iframe { min-height: 62vh; }
+    }
+  </style>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const root = document.createElement("div");
+      root.id = "temple-shell";
+      root.innerHTML = `
+        <aside class="temple-panel">
+          <div class="temple-kicker">Fresh engine showcase</div>
+          <h1>Temple Rift</h1>
+          <p>A rebuilt Babylon.js showcase scene: a mesh-built ceremonial temple in the material world, mirrored by a spectral SDF spirit world at the summit portal.</p>
+          <div class="temple-card">
+            <strong>How to impress them</strong>
+            <p>Walk the approach, climb the terraces, then press <b>Q</b> to open the summit window into the spirit world. Press <b>E</b> to cycle SDF debug views.</p>
+          </div>
+          <div class="temple-matrix">
+            <div><span>Mesh world</span>PBR stone, obsidian, gold trim, emissive glyphs, glow, transparency, braziers, and animated crystals.</div>
+            <div><span>Spirit world</span>Mirrored SDF terraces, capsule sentinels, refractive veil glass, emissive orbs, and raymarched reflections.</div>
+          </div>
+          <div class="temple-card">
+            <strong>Launch presets</strong>
+            <div class="temple-actions">
+              <button data-backend="auto">Auto</button>
+              <button class="secondary" data-backend="webgpu">WebGPU</button>
+              <button class="secondary" data-backend="webgl2">WebGL2</button>
+              <a data-open href="./index.html?scene=gameplay&quality=high&presentation=1" target="_blank" rel="noreferrer">Open standalone</a>
+            </div>
+          </div>
+          <div class="temple-card">
+            <strong>Quality</strong>
+            <div class="temple-pills">
+              <button data-quality="high">High</button>
+              <button class="secondary" data-quality="medium">Medium</button>
+              <button class="secondary" data-quality="low">Low</button>
+            </div>
+          </div>
+        </aside>
+        <section class="temple-stage">
+          <div class="temple-frame">
+            <div class="temple-status"><span id="temple-status-text">Loading temple showcase…</span><span>Scene: gameplay • HUD hidden</span></div>
+            <iframe id="temple-iframe" title="Temple Rift Showcase" allow="fullscreen"></iframe>
+          </div>
+        </section>
+      `;
+
+      document.body.innerHTML = "";
+      document.body.appendChild(root);
+
+      const iframe = root.querySelector("#temple-iframe");
+      const status = root.querySelector("#temple-status-text");
+      const standalone = root.querySelector("[data-open]");
+      const params = new URLSearchParams({ scene: "gameplay", quality: "high", presentation: "1" });
+
+      const sync = (backend) => {
+        if (backend === "auto") {
+          params.delete("backend");
+        } else {
+          params.set("backend", backend);
+        }
+
+        const nextUrl = `./index.html?${params.toString()}`;
+        iframe.src = nextUrl;
+        standalone.href = nextUrl;
+        status.textContent = `Running ${backend === "auto" ? "auto backend" : backend.toUpperCase()} • ${params.get("quality")?.toUpperCase()} quality`;
+      };
+
+      root.querySelectorAll("[data-backend]").forEach((button) => {
+        button.addEventListener("click", () => sync(button.getAttribute("data-backend") || "auto"));
+      });
+
+      root.querySelectorAll("[data-quality]").forEach((button) => {
+        button.addEventListener("click", () => {
+          params.set("quality", button.getAttribute("data-quality") || "high");
+          sync(params.get("backend") || "auto");
+        });
+      });
+
+      iframe.addEventListener("load", () => {
+        status.textContent = `Running ${(params.get("backend") || "auto").toUpperCase()} • ${params.get("quality")?.toUpperCase()} quality • press Q for portal`;
+      });
+
+      sync("auto");
+    });
+  </script>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="kicker">Deep research summary + live demo</div>
+      <h1>Signed Distance Fields and Ray Tracing</h1>
+      <p class="lede">
+        This page distills the main ideas behind modern SDF rendering and classical ray tracing, then turns them into two live browser demos.
+        The first demo uses <strong>sphere tracing</strong> over a procedural signed distance field. The second uses <strong>analytic ray tracing</strong>
+        with exact sphere and plane intersections, shadows, reflection, refraction, and recursion.
+      </p>
+      <div class="chips">
+        <div class="chip">SDF = value is distance to nearest surface</div>
+        <div class="chip">True SDFs satisfy |∇f| ≈ 1 near the surface</div>
+        <div class="chip">Sphere tracing skips empty space safely</div>
+        <div class="chip">Ray tracing solves exact intersections along rays</div>
+        <div class="chip">Whitted recursion handles mirrors + glass</div>
+        <div class="chip">BVHs make ray tracing scale to large scenes</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>What the research says</h2>
+      <div class="grid-4">
+        <article class="card">
+          <div class="insight-title"><span class="dot"></span><span>SDF basics</span></div>
+          <p>
+            A signed distance field stores the shortest distance to a shape boundary, with the sign indicating whether a point is inside or outside.
+            That gives you an implicit surface at the zero level set.
+          </p>
+        </article>
+        <article class="card">
+          <div class="insight-title"><span class="dot"></span><span>Why sphere tracing works</span></div>
+          <p>
+            If the field is a good distance estimate, each sample tells you a safe step length. That lets rays jump across empty space instead of marching in tiny fixed increments.
+          </p>
+        </article>
+        <article class="card">
+          <div class="insight-title"><span class="dot"></span><span>Ray tracing strength</span></div>
+          <p>
+            Ray tracing is the general framework for casting camera rays, finding the nearest hit, and recursively following reflection, refraction, and shadow rays.
+          </p>
+        </article>
+        <article class="card">
+          <div class="insight-title"><span class="dot"></span><span>Main tradeoff</span></div>
+          <p>
+            SDF scenes are compact and procedural, but not every modeling operation preserves exact distance. Analytic ray tracing is exact for supported primitives, but needs efficient acceleration structures for scale.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Core formulas</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>SDF / sphere tracing</h3>
+          <div class="formula">Sphere SDF:      sdSphere(p, r) = length(p) - r
+Box SDF:         sdBox(p, b) = length(max(abs(p) - b, 0)) + min(max(q.x, max(q.y, q.z)), 0)
+Surface:         f(p) = 0
+Normal:          n ≈ normalize(∇f)
+March step:      t ← t + f(ro + rd · t)
+Hit condition:   f(p) &lt; ε</div>
+          <ul>
+            <li>When the field is exact, large steps remain safe.</li>
+            <li>Smooth blends, deformations, and cheap bounds can force smaller safety factors.</li>
+            <li>Normals are often estimated numerically with central differences.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Ray tracing</h3>
+          <div class="formula">Ray:             p(t) = o + t d
+Sphere hit:       |o + t d - c|² = r²
+Reflection:       r = d - 2(n · d)n
+Refraction:       uses Snell's law
+Shadow ray:       test visibility from hit point to light
+Recursion:        color = local + reflected + refracted</div>
+          <ul>
+            <li>Primary rays go from camera through pixels.</li>
+            <li>Shadow rays test whether light is blocked.</li>
+            <li>Secondary rays model mirrors, glass, and global transport approximations.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Live demo 1 — SDF sphere tracing</h2>
+      <p>
+        This renderer uses a procedural scene made from a sphere, a rounded box, a torus, and a ground plane. It estimates normals from the field gradient,
+        adds ambient occlusion and soft shadows, and sphere-traces each camera ray.
+      </p>
+      <div class="demo-layout">
+        <div class="canvas-wrap">
+          <canvas id="sdfCanvas" width="960" height="540"></canvas>
+          <div class="overlay">
+            <strong>Reading the image</strong><br />
+            Each pixel fires a camera ray into the scene. The ray advances by the sampled distance value, so empty space is skipped quickly.
+            Softer silhouettes appear when the field is smooth and the step estimate stays conservative.
+          </div>
+        </div>
+        <div class="card">
+          <h3>Controls</h3>
+          <div class="controls">
+            <div class="control">
+              <label for="smoothBlend">Smooth blend <span class="value-inline" id="smoothBlendValue">0.36</span></label>
+              <input id="smoothBlend" type="range" min="0.0" max="0.8" step="0.01" value="0.36" />
+            </div>
+            <div class="control">
+              <label for="sdfSafety">Step safety <span class="value-inline" id="sdfSafetyValue">0.92</span></label>
+              <input id="sdfSafety" type="range" min="0.55" max="1.00" step="0.01" value="0.92" />
+            </div>
+            <div class="control">
+              <label for="sdfEpsilon">Hit epsilon <span class="value-inline" id="sdfEpsilonValue">0.0018</span></label>
+              <input id="sdfEpsilon" type="range" min="0.0005" max="0.01" step="0.0001" value="0.0018" />
+            </div>
+            <div class="control">
+              <label for="sdfDistort">Domain warp <span class="value-inline" id="sdfDistortValue">0.15</span></label>
+              <input id="sdfDistort" type="range" min="0" max="0.4" step="0.01" value="0.15" />
+            </div>
+            <div class="row">
+              <button id="toggleSdfMotion">Pause orbit</button>
+              <button id="sdfReset" class="secondary">Reset defaults</button>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat">
+              <div class="label">Average march steps</div>
+              <div class="value" id="sdfAvgSteps">--</div>
+            </div>
+            <div class="stat">
+              <div class="label">Hit ratio</div>
+              <div class="value" id="sdfHitRatio">--</div>
+            </div>
+            <div class="stat">
+              <div class="label">March type</div>
+              <div class="value">Sphere tracing</div>
+            </div>
+            <div class="stat">
+              <div class="label">Normals</div>
+              <div class="value">Finite differences</div>
+            </div>
+          </div>
+          <ul>
+            <li><span class="good">Strength:</span> compact procedural scenes and cheap constructive modeling.</li>
+            <li><span class="warn">Caution:</span> if the field is only a lower bound, an aggressive step can overshoot.</li>
+            <li>Soft shadows come from a second conservative march toward the light.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Live demo 2 — analytic ray tracing</h2>
+      <p>
+        This renderer traces exact intersections against spheres and a plane, then uses direct lighting plus recursive reflection and refraction.
+        It is a compact Whitted-style tracer rather than a full path tracer, which keeps it readable and fast enough for a single HTML page.
+      </p>
+      <div class="demo-layout">
+        <div class="canvas-wrap">
+          <canvas id="rtCanvas" width="960" height="540"></canvas>
+          <div class="overlay">
+            <strong>What is being traced</strong><br />
+            Primary rays find visible surfaces. Shadow rays test visibility toward the sun. Secondary rays handle mirror reflection and glass refraction.
+          </div>
+        </div>
+        <div class="card">
+          <h3>Controls</h3>
+          <div class="controls">
+            <div class="control">
+              <label for="rtSamples">Samples per pixel <span class="value-inline" id="rtSamplesValue">3</span></label>
+              <input id="rtSamples" type="range" min="1" max="6" step="1" value="3" />
+            </div>
+            <div class="control">
+              <label for="rtBounces">Max bounces <span class="value-inline" id="rtBouncesValue">4</span></label>
+              <input id="rtBounces" type="range" min="1" max="6" step="1" value="4" />
+            </div>
+            <div class="control">
+              <label for="rtFov">Field of view <span class="value-inline" id="rtFovValue">36°</span></label>
+              <input id="rtFov" type="range" min="20" max="70" step="1" value="36" />
+            </div>
+            <div class="control">
+              <label for="rtAperture">Defocus blur <span class="value-inline" id="rtApertureValue">0.025</span></label>
+              <input id="rtAperture" type="range" min="0" max="0.06" step="0.001" value="0.025" />
+            </div>
+            <div class="row">
+              <button id="rtRender">Render image</button>
+              <button id="rtReset" class="secondary">Reset defaults</button>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat">
+              <div class="label">Renderer</div>
+              <div class="value">Whitted-style</div>
+            </div>
+            <div class="stat">
+              <div class="label">Geometry</div>
+              <div class="value">Spheres + plane</div>
+            </div>
+            <div class="stat">
+              <div class="label">Materials</div>
+              <div class="value">Diffuse / metal / glass</div>
+            </div>
+            <div class="stat">
+              <div class="label">Status</div>
+              <div class="value" id="rtStatus">Ready</div>
+            </div>
+          </div>
+          <ul>
+            <li>Reflection uses the exact mirror direction.</li>
+            <li>Glass picks between reflection and refraction with a Schlick-style Fresnel approximation.</li>
+            <li>Real production renderers add acceleration structures, many more samples, and often switch to path tracing.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Key findings and practical takeaways</h2>
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Question</th>
+            <th>SDF / sphere tracing</th>
+            <th>Analytic ray tracing</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>How geometry is stored</td>
+            <td>As a function that returns distance to the nearest surface.</td>
+            <td>As explicit primitives or meshes with exact intersection tests.</td>
+          </tr>
+          <tr>
+            <td>Best use case</td>
+            <td>Procedural art, compact scenes, implicit modeling, smooth blends, fractals.</td>
+            <td>Exact rendering of meshes and standard scene assets, especially with BVHs.</td>
+          </tr>
+          <tr>
+            <td>Main acceleration idea</td>
+            <td>Distance-aided stepping skips empty space.</td>
+            <td>Acceleration structures skip irrelevant primitives.</td>
+          </tr>
+          <tr>
+            <td>Normals</td>
+            <td>Estimated from the gradient of the field.</td>
+            <td>Derived analytically from the hit primitive.</td>
+          </tr>
+          <tr>
+            <td>Common failure mode</td>
+            <td>Bound is too loose or deformation breaks exactness, causing slow or unsafe marching.</td>
+            <td>Too many primitive tests without BVH, or too few samples causing noisy lighting.</td>
+          </tr>
+          <tr>
+            <td>Production direction</td>
+            <td>Often hybridized with rasterization, textures, and specialized procedural tricks.</td>
+            <td>Commonly extended into path tracing, denoising, MIS, and physically based materials.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>Research notes behind this page</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>SDF findings</h3>
+          <ul>
+            <li>Exact primitives such as spheres, boxes, planes, tori, capsules, and cylinders are the core building blocks of procedural SDF scenes.</li>
+            <li>Min/max boolean operators are simple and powerful, but only some operations preserve a true Euclidean distance field everywhere.</li>
+            <li>Domain repetition, symmetry, elongation, rounding, and onioning are major reasons SDFs are so expressive relative to their code size.</li>
+            <li>Soft shadows and ambient occlusion are especially natural because the field already estimates nearby empty space.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Ray tracing findings</h3>
+          <ul>
+            <li>Classic ray tracing begins with primary visibility, then adds shadow, reflection, and refraction rays.</li>
+            <li>Whitted-style recursion is visually intuitive and still useful, but path tracing is the modern route to full global illumination.</li>
+            <li>The hard part at scale is not the ray equation; it is reducing intersection work with acceleration structures such as BVHs.</li>
+            <li>Modern hardware ray tracing mostly accelerates BVH traversal and ray-box / ray-triangle tests rather than “solving lighting” by itself.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="footer">
+      <h2>Sources consulted</h2>
+      <p>
+        This summary was synthesized from public technical references and tutorials, especially the SDF work of Inigo Quilez,
+        the <em>Ray Tracing in One Weekend</em> material by Peter Shirley, Trevor David Black, and Steve Hollasch,
+        and reference overviews on signed distance functions and ray tracing.
+      </p>
+      <p>
+        Links: <a href="https://iquilezles.org/articles/distfunctions/" target="_blank" rel="noreferrer">distance function primitives</a> ·
+        <a href="https://iquilezles.org/articles/raymarchingdf/" target="_blank" rel="noreferrer">raymarching distance fields</a> ·
+        <a href="https://raytracing.github.io/books/RayTracingInOneWeekend.html" target="_blank" rel="noreferrer">Ray Tracing in One Weekend</a> ·
+        <a href="https://en.wikipedia.org/wiki/Signed_distance_function" target="_blank" rel="noreferrer">signed distance function overview</a> ·
+        <a href="https://en.wikipedia.org/wiki/Ray_tracing_(graphics)" target="_blank" rel="noreferrer">ray tracing overview</a>
+      </p>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const TAU = Math.PI * 2;
+      const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+      const mix = (a, b, t) => a * (1 - t) + b * t;
+      const smoothstep = (a, b, x) => {
+        const t = clamp((x - a) / (b - a), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+
+      function vec3(x = 0, y = 0, z = 0) { return { x, y, z }; }
+      const add = (a, b) => vec3(a.x + b.x, a.y + b.y, a.z + b.z);
+      const sub = (a, b) => vec3(a.x - b.x, a.y - b.y, a.z - b.z);
+      const mul = (a, b) => typeof b === 'number' ? vec3(a.x * b, a.y * b, a.z * b) : vec3(a.x * b.x, a.y * b.y, a.z * b.z);
+      const div = (a, s) => vec3(a.x / s, a.y / s, a.z / s);
+      const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+      const cross = (a, b) => vec3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
+      const length = (a) => Math.hypot(a.x, a.y, a.z);
+      const normalize = (a) => {
+        const l = length(a) || 1;
+        return div(a, l);
+      };
+      const reflect = (v, n) => sub(v, mul(n, 2 * dot(v, n)));
+      const refract = (uv, n, eta) => {
+        const cosTheta = Math.min(dot(mul(uv, -1), n), 1);
+        const rOutPerp = mul(add(uv, mul(n, cosTheta)), eta);
+        const rOutParallel = mul(n, -Math.sqrt(Math.abs(1 - dot(rOutPerp, rOutPerp))));
+        return add(rOutPerp, rOutParallel);
+      };
+      const vAbs = (a) => vec3(Math.abs(a.x), Math.abs(a.y), Math.abs(a.z));
+      const vMax = (a, s) => vec3(Math.max(a.x, s), Math.max(a.y, s), Math.max(a.z, s));
+      const vMinComp = (a) => Math.min(a.x, Math.min(a.y, a.z));
+      const vMaxComp = (a) => Math.max(a.x, Math.max(a.y, a.z));
+      const fract = (x) => x - Math.floor(x);
+
+      function hash(n) {
+        return fract(Math.sin(n) * 43758.5453123);
+      }
+
+      function random2(i, j, s) {
+        return [hash(i * 127.1 + j * 311.7 + s * 74.7), hash(i * 269.5 + j * 183.3 + s * 19.1)];
+      }
+
+      function rotateY(p, a) {
+        const c = Math.cos(a), s = Math.sin(a);
+        return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z);
+      }
+
+      function rotateX(p, a) {
+        const c = Math.cos(a), s = Math.sin(a);
+        return vec3(p.x, c * p.y - s * p.z, s * p.y + c * p.z);
+      }
+
+      function sdSphere(p, r) {
+        return length(p) - r;
+      }
+
+      function sdBox(p, b) {
+        const q = sub(vAbs(p), b);
+        const mq = vMax(q, 0);
+        return length(mq) + Math.min(vMaxComp(q), 0);
+      }
+
+      function sdRoundBox(p, b, r) {
+        return sdBox(p, sub(b, vec3(r, r, r))) - r;
+      }
+
+      function sdTorus(p, t) {
+        const qx = Math.hypot(p.x, p.z) - t.x;
+        return Math.hypot(qx, p.y) - t.y;
+      }
+
+      function smin(a, b, k) {
+        if (k <= 0.00001) return Math.min(a, b);
+        const h = clamp(0.5 + 0.5 * (b - a) / k, 0, 1);
+        return mix(b, a, h) - k * h * (1 - h);
+      }
+
+      // ---------- SDF DEMO ----------
+      const sdfCanvas = document.getElementById('sdfCanvas');
+      const sdfCtx = sdfCanvas.getContext('2d', { alpha: false });
+      const sdfOff = document.createElement('canvas');
+      sdfOff.width = 240;
+      sdfOff.height = 135;
+      const sdfOffCtx = sdfOff.getContext('2d', { alpha: false });
+      const sdfImage = sdfOffCtx.createImageData(sdfOff.width, sdfOff.height);
+      const sdfPixels = sdfImage.data;
+
+      const sdfControls = {
+        smoothBlend: document.getElementById('smoothBlend'),
+        sdfSafety: document.getElementById('sdfSafety'),
+        sdfEpsilon: document.getElementById('sdfEpsilon'),
+        sdfDistort: document.getElementById('sdfDistort'),
+        toggle: document.getElementById('toggleSdfMotion'),
+        reset: document.getElementById('sdfReset')
+      };
+
+      const sdfValueEls = {
+        smoothBlend: document.getElementById('smoothBlendValue'),
+        sdfSafety: document.getElementById('sdfSafetyValue'),
+        sdfEpsilon: document.getElementById('sdfEpsilonValue'),
+        sdfDistort: document.getElementById('sdfDistortValue'),
+        avgSteps: document.getElementById('sdfAvgSteps'),
+        hitRatio: document.getElementById('sdfHitRatio')
+      };
+
+      const sdfState = {
+        running: true,
+        smoothBlend: 0.36,
+        safety: 0.92,
+        epsilon: 0.0018,
+        distort: 0.15,
+        startTime: performance.now(),
+        pausedTime: 0
+      };
+
+      function syncSdfLabels() {
+        sdfValueEls.smoothBlend.textContent = Number(sdfState.smoothBlend).toFixed(2);
+        sdfValueEls.sdfSafety.textContent = Number(sdfState.safety).toFixed(2);
+        sdfValueEls.sdfEpsilon.textContent = Number(sdfState.epsilon).toFixed(4);
+        sdfValueEls.sdfDistort.textContent = Number(sdfState.distort).toFixed(2);
+      }
+
+      function sdfScene(p, time) {
+        const warp = sdfState.distort;
+        const q = vec3(
+          p.x + warp * Math.sin(2.6 * p.z + time * 0.8),
+          p.y + warp * 0.55 * Math.sin(2.0 * p.x - time * 0.6),
+          p.z + warp * 0.35 * Math.sin(2.8 * p.x + 0.8 * p.y)
+        );
+
+        const sphereP = sub(q, vec3(-0.75, 0.0, 0.1));
+        const sphere = sdSphere(sphereP, 0.82);
+
+        let boxP = sub(q, vec3(0.95, 0.08, 0.2));
+        boxP = rotateY(boxP, time * 0.75 + 0.3);
+        boxP = rotateX(boxP, time * 0.28 + 0.25);
+        const box = sdRoundBox(boxP, vec3(0.58, 0.58, 0.58), 0.16);
+
+        let torusP = sub(q, vec3(0.15, 0.56, -1.25));
+        torusP = rotateX(torusP, 1.08);
+        torusP = rotateY(torusP, time * 0.55);
+        const torus = sdTorus(torusP, vec3(0.62, 0.18, 0));
+
+        const smoothA = smin(sphere, box, sdfState.smoothBlend);
+        let d = smoothA;
+        let id = sphere < box ? 1 : 2;
+        if (torus < d) {
+          d = torus;
+          id = 3;
+        }
+
+        const plane = q.y + 1.02;
+        if (plane < d) {
+          d = plane;
+          id = 4;
+        }
+
+        return { d, id };
+      }
+
+      function sdfNormal(p, time) {
+        const e = 0.0015;
+        const dx = sdfScene(add(p, vec3(e, 0, 0)), time).d - sdfScene(add(p, vec3(-e, 0, 0)), time).d;
+        const dy = sdfScene(add(p, vec3(0, e, 0)), time).d - sdfScene(add(p, vec3(0, -e, 0)), time).d;
+        const dz = sdfScene(add(p, vec3(0, 0, e)), time).d - sdfScene(add(p, vec3(0, 0, -e)), time).d;
+        return normalize(vec3(dx, dy, dz));
+      }
+
+      function sdfSoftShadow(ro, rd, time) {
+        let res = 1;
+        let t = 0.03;
+        for (let i = 0; i < 26 && t < 8; i++) {
+          const h = sdfScene(add(ro, mul(rd, t)), time).d;
+          if (h < 0.0005) return 0;
+          res = Math.min(res, 14 * h / t);
+          t += clamp(h, 0.03, 0.28);
+        }
+        return clamp(res, 0, 1);
+      }
+
+      function sdfAO(p, n, time) {
+        let occ = 0;
+        let sca = 1;
+        for (let i = 1; i <= 5; i++) {
+          const h = 0.06 * i;
+          const d = sdfScene(add(p, mul(n, h)), time).d;
+          occ += (h - d) * sca;
+          sca *= 0.7;
+        }
+        return clamp(1 - occ * 1.35, 0, 1);
+      }
+
+      function sdfMarch(ro, rd, time) {
+        let t = 0;
+        const maxSteps = 88;
+        for (let i = 0; i < maxSteps; i++) {
+          const p = add(ro, mul(rd, t));
+          const res = sdfScene(p, time);
+          if (res.d < sdfState.epsilon) {
+            return { hit: true, t, p, id: res.id, steps: i + 1 };
+          }
+          if (t > 18) break;
+          t += res.d * sdfState.safety;
+        }
+        return { hit: false, t, steps: maxSteps };
+      }
+
+      function sdfShade(hit, ro, rd, time) {
+        const n = sdfNormal(hit.p, time);
+        const lightDir = normalize(vec3(-0.55, 0.82, -0.14));
+        const viewDir = mul(rd, -1);
+        const diff = Math.max(0, dot(n, lightDir));
+        const halfV = normalize(add(lightDir, viewDir));
+        const spec = Math.pow(Math.max(0, dot(n, halfV)), 42);
+        const shadow = sdfSoftShadow(add(hit.p, mul(n, 0.01)), lightDir, time);
+        const ao = sdfAO(hit.p, n, time);
+        const fres = Math.pow(1 - Math.max(0, dot(n, viewDir)), 4);
+
+        let base;
+        if (hit.id === 1) base = vec3(0.26, 0.78, 0.95);
+        else if (hit.id === 2) base = vec3(0.72, 0.50, 1.00);
+        else if (hit.id === 3) base = vec3(1.00, 0.72, 0.26);
+        else base = vec3(0.22, 0.24, 0.28);
+
+        const key = mul(base, 0.18 + 1.12 * diff * shadow);
+        const bounce = mul(vec3(0.15, 0.23, 0.36), 0.24 * (0.5 + 0.5 * n.y));
+        const rim = mul(vec3(0.75, 0.92, 1.0), 0.28 * fres);
+        const specular = mul(vec3(1, 1, 1), spec * shadow * (hit.id === 4 ? 0.05 : 0.24));
+        let color = add(add(key, bounce), add(rim, specular));
+        color = mul(color, ao);
+
+        if (hit.id === 4) {
+          const grid = 0.5 + 0.5 * Math.sin(hit.p.x * 6) * Math.sin(hit.p.z * 6);
+          color = add(color, mul(vec3(grid, grid, grid), 0.08));
+        }
+        return color;
+      }
+
+      function sdfBackground(rd) {
+        const t = smoothstep(-0.25, 0.8, rd.y);
+        return add(mul(vec3(0.04, 0.07, 0.12), 1 - t), mul(vec3(0.26, 0.44, 0.68), t));
+      }
+
+      function renderSdfFrame(now) {
+        const time = sdfState.running ? (now - sdfState.startTime) * 0.001 : sdfState.pausedTime;
+        const w = sdfOff.width;
+        const h = sdfOff.height;
+        const aspect = w / h;
+
+        const camAngle = 0.45 + time * 0.35;
+        const ro = vec3(Math.cos(camAngle) * 3.7, 1.55 + 0.2 * Math.sin(time * 0.5), Math.sin(camAngle) * 3.7);
+        const target = vec3(0, -0.05, -0.2);
+        const ww = normalize(sub(target, ro));
+        const uu = normalize(cross(ww, vec3(0, 1, 0)));
+        const vv = cross(uu, ww);
+        const fov = 1.25;
+
+        let totalSteps = 0;
+        let hits = 0;
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const u = (2 * (x + 0.5) / w - 1) * aspect;
+            const v = 1 - 2 * (y + 0.5) / h;
+            const rd = normalize(add(add(mul(uu, u * fov), mul(vv, v * fov)), ww));
+            const hit = sdfMarch(ro, rd, time);
+            totalSteps += hit.steps;
+            let c;
+            if (hit.hit) {
+              hits++;
+              c = sdfShade(hit, ro, rd, time);
+            } else {
+              c = sdfBackground(rd);
+            }
+
+            c = vec3(
+              Math.pow(clamp(c.x, 0, 1), 0.85),
+              Math.pow(clamp(c.y, 0, 1), 0.85),
+              Math.pow(clamp(c.z, 0, 1), 0.85)
+            );
+
+            const i = (y * w + x) * 4;
+            sdfPixels[i] = clamp(c.x * 255, 0, 255);
+            sdfPixels[i + 1] = clamp(c.y * 255, 0, 255);
+            sdfPixels[i + 2] = clamp(c.z * 255, 0, 255);
+            sdfPixels[i + 3] = 255;
+          }
+        }
+
+        sdfOffCtx.putImageData(sdfImage, 0, 0);
+        sdfCtx.imageSmoothingEnabled = true;
+        sdfCtx.drawImage(sdfOff, 0, 0, sdfCanvas.width, sdfCanvas.height);
+
+        const avg = totalSteps / (w * h);
+        sdfValueEls.avgSteps.textContent = avg.toFixed(1);
+        sdfValueEls.hitRatio.textContent = `${((hits / (w * h)) * 100).toFixed(1)}%`;
+
+        requestAnimationFrame(renderSdfFrame);
+      }
+
+      sdfControls.smoothBlend.addEventListener('input', (e) => {
+        sdfState.smoothBlend = Number(e.target.value);
+        syncSdfLabels();
+      });
+      sdfControls.sdfSafety.addEventListener('input', (e) => {
+        sdfState.safety = Number(e.target.value);
+        syncSdfLabels();
+      });
+      sdfControls.sdfEpsilon.addEventListener('input', (e) => {
+        sdfState.epsilon = Number(e.target.value);
+        syncSdfLabels();
+      });
+      sdfControls.sdfDistort.addEventListener('input', (e) => {
+        sdfState.distort = Number(e.target.value);
+        syncSdfLabels();
+      });
+      sdfControls.toggle.addEventListener('click', () => {
+        sdfState.running = !sdfState.running;
+        if (sdfState.running) {
+          sdfState.startTime = performance.now() - sdfState.pausedTime * 1000;
+          sdfControls.toggle.textContent = 'Pause orbit';
+        } else {
+          sdfState.pausedTime = (performance.now() - sdfState.startTime) * 0.001;
+          sdfControls.toggle.textContent = 'Resume orbit';
+        }
+      });
+      sdfControls.reset.addEventListener('click', () => {
+        sdfState.smoothBlend = 0.36;
+        sdfState.safety = 0.92;
+        sdfState.epsilon = 0.0018;
+        sdfState.distort = 0.15;
+        sdfControls.smoothBlend.value = sdfState.smoothBlend;
+        sdfControls.sdfSafety.value = sdfState.safety;
+        sdfControls.sdfEpsilon.value = sdfState.epsilon;
+        sdfControls.sdfDistort.value = sdfState.distort;
+        syncSdfLabels();
+      });
+      syncSdfLabels();
+      requestAnimationFrame(renderSdfFrame);
+
+      // ---------- RAY TRACER ----------
+      const rtCanvas = document.getElementById('rtCanvas');
+      const rtCtx = rtCanvas.getContext('2d', { alpha: false });
+      const rtOff = document.createElement('canvas');
+      rtOff.width = 320;
+      rtOff.height = 180;
+      const rtOffCtx = rtOff.getContext('2d', { alpha: false });
+      const rtImage = rtOffCtx.createImageData(rtOff.width, rtOff.height);
+      const rtPixels = rtImage.data;
+      const rtStatus = document.getElementById('rtStatus');
+
+      const rtControls = {
+        samples: document.getElementById('rtSamples'),
+        bounces: document.getElementById('rtBounces'),
+        fov: document.getElementById('rtFov'),
+        aperture: document.getElementById('rtAperture'),
+        render: document.getElementById('rtRender'),
+        reset: document.getElementById('rtReset')
+      };
+
+      const rtValues = {
+        samples: document.getElementById('rtSamplesValue'),
+        bounces: document.getElementById('rtBouncesValue'),
+        fov: document.getElementById('rtFovValue'),
+        aperture: document.getElementById('rtApertureValue')
+      };
+
+      const rtState = {
+        samples: 3,
+        bounces: 4,
+        fov: 36,
+        aperture: 0.025,
+        token: 0
+      };
+
+      function syncRtLabels() {
+        rtValues.samples.textContent = String(rtState.samples);
+        rtValues.bounces.textContent = String(rtState.bounces);
+        rtValues.fov.textContent = `${rtState.fov}°`;
+        rtValues.aperture.textContent = rtState.aperture.toFixed(3);
+      }
+
+      function sphereHit(s, ro, rd, tMin, tMax) {
+        const oc = sub(ro, s.center);
+        const a = dot(rd, rd);
+        const halfB = dot(oc, rd);
+        const c = dot(oc, oc) - s.radius * s.radius;
+        const discriminant = halfB * halfB - a * c;
+        if (discriminant < 0) return null;
+        const sqrtd = Math.sqrt(discriminant);
+        let root = (-halfB - sqrtd) / a;
+        if (root < tMin || root > tMax) {
+          root = (-halfB + sqrtd) / a;
+          if (root < tMin || root > tMax) return null;
+        }
+        const p = add(ro, mul(rd, root));
+        const outward = div(sub(p, s.center), s.radius);
+        const frontFace = dot(rd, outward) < 0;
+        const n = frontFace ? outward : mul(outward, -1);
+        return { t: root, p, n, frontFace, material: s.material };
+      }
+
+      function planeHit(plane, ro, rd, tMin, tMax) {
+        const denom = dot(plane.normal, rd);
+        if (Math.abs(denom) < 1e-5) return null;
+        const t = -(dot(plane.normal, ro) + plane.offset) / denom;
+        if (t < tMin || t > tMax) return null;
+        const p = add(ro, mul(rd, t));
+        const frontFace = dot(rd, plane.normal) < 0;
+        const n = frontFace ? plane.normal : mul(plane.normal, -1);
+        return { t, p, n, frontFace, material: plane.material };
+      }
+
+      function traceScene(ro, rd) {
+        const objects = [
+          {
+            type: 'sphere',
+            center: vec3(0, 0.05, -1.6),
+            radius: 0.52,
+            material: { kind: 'lambert', albedo: vec3(0.18, 0.34, 0.78) }
+          },
+          {
+            type: 'sphere',
+            center: vec3(-1.0, 0.08, -1.18),
+            radius: 0.55,
+            material: { kind: 'glass', ior: 1.5, tint: vec3(0.98, 0.99, 1.0) }
+          },
+          {
+            type: 'sphere',
+            center: vec3(1.05, 0.1, -1.1),
+            radius: 0.55,
+            material: { kind: 'metal', albedo: vec3(0.92, 0.74, 0.28), fuzz: 0.05 }
+          },
+          {
+            type: 'sphere',
+            center: vec3(-1.0, 0.08, -1.18),
+            radius: 0.35,
+            material: { kind: 'glass', ior: 1 / 1.5, tint: vec3(1.0, 1.0, 1.0) }
+          }
+        ];
+
+        const plane = {
+          normal: vec3(0, 1, 0),
+          offset: 0.55,
+          material: { kind: 'ground', albedoA: vec3(0.78, 0.80, 0.83), albedoB: vec3(0.18, 0.20, 0.24) }
+        };
+
+        let best = null;
+        let closest = 1e9;
+        for (const obj of objects) {
+          const hit = sphereHit(obj, ro, rd, 0.001, closest);
+          if (hit && hit.t < closest) {
+            closest = hit.t;
+            best = hit;
+          }
+        }
+        const groundHit = planeHit(plane, ro, rd, 0.001, closest);
+        if (groundHit && groundHit.t < closest) best = groundHit;
+        return best;
+      }
+
+      function sky(rd) {
+        const t = smoothstep(-0.15, 0.75, rd.y);
+        return add(mul(vec3(0.88, 0.93, 1.0), 1 - t), mul(vec3(0.42, 0.62, 0.92), t));
+      }
+
+      function schlick(cosine, ior) {
+        let r0 = (1 - ior) / (1 + ior);
+        r0 *= r0;
+        return r0 + (1 - r0) * Math.pow(1 - cosine, 5);
+      }
+
+      function shadowed(p, ldir) {
+        const hit = traceScene(add(p, mul(ldir, 0.01)), ldir);
+        return !!hit;
+      }
+
+      function traceRay(ro, rd, depth) {
+        if (depth <= 0) return vec3(0, 0, 0);
+        const hit = traceScene(ro, rd);
+        if (!hit) return sky(rd);
+
+        const lightDir = normalize(vec3(-0.65, 0.88, -0.1));
+        const sh = shadowed(hit.p, lightDir) ? 0 : 1;
+        const ndotl = Math.max(0, dot(hit.n, lightDir));
+        const ambient = 0.08 + 0.2 * (0.5 + 0.5 * hit.n.y);
+        const view = mul(rd, -1);
+        const halfV = normalize(add(lightDir, view));
+        const spec = Math.pow(Math.max(0, dot(hit.n, halfV)), 64);
+
+        const checker = ((Math.floor(hit.p.x * 2) + Math.floor(hit.p.z * 2)) & 1) ? 1 : 0;
+
+        if (hit.material.kind === 'ground') {
+          const base = checker ? hit.material.albedoA : hit.material.albedoB;
+          let c = mul(base, ambient + sh * ndotl * 0.9);
+          c = add(c, mul(vec3(1, 1, 1), spec * sh * 0.08));
+          return c;
+        }
+
+        if (hit.material.kind === 'lambert') {
+          let c = mul(hit.material.albedo, ambient + sh * ndotl);
+          c = add(c, mul(vec3(1, 1, 1), spec * sh * 0.12));
+          return c;
+        }
+
+        if (hit.material.kind === 'metal') {
+          const fuzz = hit.material.fuzz || 0;
+          const reflected = normalize(add(reflect(rd, hit.n), vec3(fuzz * 0.04, fuzz * 0.02, -fuzz * 0.03)));
+          const bounce = traceRay(add(hit.p, mul(hit.n, 0.01)), reflected, depth - 1);
+          const local = mul(hit.material.albedo, 0.08 + sh * ndotl * 0.18);
+          return add(local, mul(bounce, hit.material.albedo));
+        }
+
+        if (hit.material.kind === 'glass') {
+          const eta = hit.frontFace ? (1 / hit.material.ior) : hit.material.ior;
+          const unit = normalize(rd);
+          const cosTheta = Math.min(dot(mul(unit, -1), hit.n), 1);
+          const sinTheta = Math.sqrt(Math.max(0, 1 - cosTheta * cosTheta));
+          const cannotRefract = eta * sinTheta > 1;
+          const reflectProb = cannotRefract ? 1 : schlick(cosTheta, eta);
+
+          const reflectedDir = normalize(reflect(unit, hit.n));
+          const refractedDir = normalize(refract(unit, hit.n, eta));
+
+          const reflectedCol = traceRay(add(hit.p, mul(hit.n, 0.01)), reflectedDir, depth - 1);
+          const refractedCol = cannotRefract
+            ? vec3(0, 0, 0)
+            : traceRay(add(hit.p, mul(hit.n, -0.01)), refractedDir, depth - 1);
+
+          const surface = add(mul(vec3(1, 1, 1), 0.02 + spec * 0.12), mul(sky(lightDir), sh * 0.03));
+          const mixCol = add(mul(reflectedCol, reflectProb), mul(refractedCol, 1 - reflectProb));
+          return mul(add(surface, mixCol), hit.material.tint);
+        }
+
+        return vec3(1, 0, 1);
+      }
+
+      function sampleDisk(seedA, seedB) {
+        const r = Math.sqrt(seedA);
+        const a = seedB * TAU;
+        return { x: Math.cos(a) * r, y: Math.sin(a) * r };
+      }
+
+      async function renderRayTracer() {
+        const token = ++rtState.token;
+        rtStatus.textContent = 'Rendering…';
+
+        const w = rtOff.width;
+        const h = rtOff.height;
+        const aspect = w / h;
+        const lookFrom = vec3(3.1, 1.45, 2.55);
+        const lookAt = vec3(0, 0.15, -1.1);
+        const focusDist = length(sub(lookFrom, lookAt));
+        const theta = rtState.fov * Math.PI / 180;
+        const viewportHeight = 2 * Math.tan(theta / 2) * focusDist;
+        const viewportWidth = viewportHeight * aspect;
+
+        const wv = normalize(sub(lookFrom, lookAt));
+        const uv = normalize(cross(vec3(0, 1, 0), wv));
+        const vv = cross(wv, uv);
+        const pixelU = mul(uv, viewportWidth / w);
+        const pixelV = mul(vv, -viewportHeight / h);
+        const viewportUpperLeft = sub(sub(sub(lookFrom, mul(wv, focusDist)), mul(uv, viewportWidth / 2)), mul(vv, -viewportHeight / 2));
+        const pixel00 = add(viewportUpperLeft, mul(add(pixelU, pixelV), 0.5));
+        const lensRadius = rtState.aperture;
+
+        for (let y = 0; y < h; y++) {
+          if (token !== rtState.token) return;
+
+          for (let x = 0; x < w; x++) {
+            let col = vec3(0, 0, 0);
+            for (let s = 0; s < rtState.samples; s++) {
+              const [jx, jy] = random2(x, y, s + 1);
+              const pixelSample = add(pixel00, add(mul(pixelU, x + jx - 0.5), mul(pixelV, y + jy - 0.5)));
+
+              const disk = sampleDisk(hash(x * 1.23 + y * 4.51 + s * 9.91), hash(x * 7.71 + y * 2.61 + s * 1.31));
+              const rayOrigin = add(lookFrom, add(mul(uv, disk.x * lensRadius), mul(vv, disk.y * lensRadius)));
+              const rayDir = normalize(sub(pixelSample, rayOrigin));
+              col = add(col, traceRay(rayOrigin, rayDir, rtState.bounces));
+            }
+            col = div(col, rtState.samples);
+            col = vec3(
+              Math.sqrt(clamp(col.x, 0, 1)),
+              Math.sqrt(clamp(col.y, 0, 1)),
+              Math.sqrt(clamp(col.z, 0, 1))
+            );
+
+            const i = (y * w + x) * 4;
+            rtPixels[i] = clamp(col.x * 255, 0, 255);
+            rtPixels[i + 1] = clamp(col.y * 255, 0, 255);
+            rtPixels[i + 2] = clamp(col.z * 255, 0, 255);
+            rtPixels[i + 3] = 255;
+          }
+
+          rtOffCtx.putImageData(rtImage, 0, 0);
+          rtCtx.imageSmoothingEnabled = true;
+          rtCtx.drawImage(rtOff, 0, 0, rtCanvas.width, rtCanvas.height);
+          rtStatus.textContent = `Rendering… ${Math.round(((y + 1) / h) * 100)}%`;
+          if (y % 4 === 0) {
+            await new Promise((resolve) => setTimeout(resolve, 0));
+          }
+        }
+
+        if (token === rtState.token) {
+          rtStatus.textContent = 'Done';
+        }
+      }
+
+      rtControls.samples.addEventListener('input', (e) => {
+        rtState.samples = Number(e.target.value);
+        syncRtLabels();
+      });
+      rtControls.bounces.addEventListener('input', (e) => {
+        rtState.bounces = Number(e.target.value);
+        syncRtLabels();
+      });
+      rtControls.fov.addEventListener('input', (e) => {
+        rtState.fov = Number(e.target.value);
+        syncRtLabels();
+      });
+      rtControls.aperture.addEventListener('input', (e) => {
+        rtState.aperture = Number(e.target.value);
+        syncRtLabels();
+      });
+      rtControls.render.addEventListener('click', () => {
+        renderRayTracer();
+      });
+      rtControls.reset.addEventListener('click', () => {
+        rtState.samples = 3;
+        rtState.bounces = 4;
+        rtState.fov = 36;
+        rtState.aperture = 0.025;
+        rtControls.samples.value = rtState.samples;
+        rtControls.bounces.value = rtState.bounces;
+        rtControls.fov.value = rtState.fov;
+        rtControls.aperture.value = rtState.aperture;
+        syncRtLabels();
+        renderRayTracer();
+      });
+
+      syncRtLabels();
+      renderRayTracer();
+    })();
+  </script>
+</body>
+</html>

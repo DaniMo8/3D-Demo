@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <rect width="128" height="128" fill="#192236" />
+  <g stroke="#4ad0ff" stroke-width="2" opacity="0.65">
+    <path d="M32 0V128" />
+    <path d="M64 0V128" />
+    <path d="M96 0V128" />
+    <path d="M0 32H128" />
+    <path d="M0 64H128" />
+    <path d="M0 96H128" />
+  </g>
+  <g fill="#7be6ff" opacity="0.18">
+    <rect x="0" y="0" width="32" height="32" />
+    <rect x="64" y="0" width="32" height="32" />
+    <rect x="32" y="32" width="32" height="32" />
+    <rect x="96" y="32" width="32" height="32" />
+    <rect x="0" y="64" width="32" height="32" />
+    <rect x="64" y="64" width="32" height="32" />
+    <rect x="32" y="96" width="32" height="32" />
+    <rect x="96" y="96" width="32" height="32" />
+  </g>
+</svg>
